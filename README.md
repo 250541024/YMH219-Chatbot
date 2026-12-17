@@ -19,6 +19,10 @@ C# ve Windows Forms ile yazılmış bir sohbet uygulaması. Kullanıcının mesa
 
 ![Bağlantı hatası](docs/screenshots/02-baglanti-hatasi.png)
 
+**Rol ve model seçimi:** "Ders Asistanı" rolündeki bot ders sorusunu yanıtlıyor, ders dışı soruda derse yönlendiriyor. İki yanıt farklı modellerden geldi, konuşma kesilmedi.
+
+![Ders asistanı](docs/screenshots/03-ders-asistani.png)
+
 ## Kullanılan Teknolojiler ve NuGet Paketleri
 
 | Teknoloji | Açıklama |
@@ -27,7 +31,7 @@ C# ve Windows Forms ile yazılmış bir sohbet uygulaması. Kullanıcının mesa
 | `HttpClient` | Gemini API'ye POST isteği |
 | `System.Text.Json` | İstek gövdesini hazırlama, cevabı çözümleme |
 | `async` / `await`, `CancellationToken` | Arayüzü dondurmadan bekleme, isteği iptal etme |
-| **Google Gemini API** | Bulut tabanlı dil modeli (`gemini-flash-lite-latest`) |
+| **Google Gemini API** | Bulut tabanlı dil modeli; varsayılan `gemini-flash-lite-latest` |
 
 Ek NuGet paketi kullanılmadı.
 
@@ -62,6 +66,12 @@ Föydeki iki seçenekten **bulut tabanlı API** seçildi: Google Gemini. Ücrets
 | Servise erişilemezse anlaşılır mesaj | Aşağıdaki tabloya bakın |
 | Sohbet mantığı ayrı serviste | `ChatService` (föydeki "ChatServisi") |
 
+### İsteğe bağlı geliştirmeler
+
+- **Bota rol verme:** Genel Asistan, Ders Asistanı ve İngilizce Öğretmeni. Rolün talimatı modele `systemInstruction` alanıyla gönderilir; rol değişince sonraki mesajdan itibaren geçerli olur.
+- **Model seçme:** Gemini Flash Lite (hızlı), Gemini 3.1 Flash Lite ve Gemini Flash (güçlü, yavaş). Model değişince konuşma kaldığı yerden sürer.
+- **Geçmişi temizleme:** onay sorar, sonra konuşmayı siler; bot önceki mesajları artık hatırlamaz.
+
 Ek olarak: yanıt beklenirken düğme **İptal** olur, başlıktaki gösterge botun durumunu gösterir.
 
 ### Hata durumları
@@ -71,7 +81,7 @@ Ek olarak: yanıt beklenirken düğme **İptal** olur, başlıktaki gösterge bo
 | İnternet yok, servise ulaşılamıyor | "Sohbet servisine ulaşılamadı" mesajı |
 | 60 saniyede yanıt gelmedi | Zaman aşımı mesajı |
 | Anahtar yok veya geçersiz | Anahtarın nereye yazılacağını söyleyen mesaj |
-| Ücretsiz sınır doldu, servis yoğun | Beklemeyi öneren mesaj |
+| Ücretsiz sınır doldu, servis yoğun | Beklemeyi veya başka model seçmeyi öneren mesaj |
 | Mesaj boş | İstek gönderilmez, durum çubuğunda uyarı |
 
 Yanıt alınamayan mesaj geçmişe eklenmez ve yazma kutusuna geri konur; tekrar göndermek için yeniden yazmak gerekmez.
@@ -86,7 +96,8 @@ YMH219-Chatbot/
     ├── Program.cs
     ├── MainForm.cs / .Designer.cs   Sohbet penceresi
     ├── Models/
-    │   └── ChatMessage.cs       Mesaj (kimden, metin, saat)
+    │   ├── ChatMessage.cs       Mesaj (kimden, metin, saat)
+    │   └── BotRole.cs           Botun rolleri ve sistem talimatları
     └── Services/
         ├── ChatService.cs       Sohbet mantığı ve konuşma geçmişi
         ├── ILanguageModel.cs    Dil modeli arayüzü
@@ -105,6 +116,7 @@ YMH219-Chatbot/
 
 - İnternet bağlantısı ve API anahtarı olmadan çalışmaz.
 - Ücretsiz katmanda dakikalık ve günlük istek sınırı vardır.
+- Gemini Flash (güçlü) modeli ücretsiz katmanda sık sık yoğundur ve yanıt vermeyebilir; bu durumda Lite modellerden biri seçilmelidir.
 - Konuşma uzadıkça her istek büyür, çünkü geçmişin tamamı gönderilir.
 - Uygulama kapanınca konuşma silinir.
 - Dil modeli yanlış bilgi verebilir; önemli bilgiler doğrulanmalıdır. Mesajlar Google'a gönderildiği için kişisel bilgi yazılmamalıdır.
