@@ -23,13 +23,21 @@ namespace Chatbot
         private readonly ChatService chat;
         private CancellationTokenSource cancellation;
 
-        public MainForm() : this(new ChatService(new GeminiModel())) { }
+        public MainForm() : this(new ChatService(GeminiModel.All[0], BotRole.All[0])) { }
 
         public MainForm(ChatService chat)
         {
             this.chat = chat ?? throw new ArgumentNullException(nameof(chat));
             InitializeComponent();
-            lblSubtitle.Text = "Model: " + chat.ModelName;
+
+            foreach (BotRole role in BotRole.All) cmbRole.Items.Add(role);
+            foreach (GeminiModel model in GeminiModel.All) cmbModel.Items.Add(model);
+            cmbRole.SelectedItem = chat.Role;
+            cmbModel.SelectedItem = chat.Model;
+            // Olaylar ilk seçimden sonra bağlanır; yoksa açılışta da "değişti" mesajı çıkardı
+            cmbRole.SelectedIndexChanged += CmbRole_SelectedIndexChanged;
+            cmbModel.SelectedIndexChanged += CmbModel_SelectedIndexChanged;
+
             SetBusy(false);
             SetStatus("●  HAZIR", ReadyColor, "Mesajınızı yazıp Enter'a basın. Yeni satır için Shift+Enter.");
         }
@@ -90,6 +98,32 @@ namespace Chatbot
             txtMessage.Focus();
         }
 
+        private void CmbRole_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            chat.Role = (BotRole)cmbRole.SelectedItem;
+            tsslStatus.Text = "Bot sonraki mesajdan itibaren \"" + chat.Role.Name + "\" rolünde.";
+        }
+
+        private void CmbModel_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            chat.Model = (ILanguageModel)cmbModel.SelectedItem;
+            tsslStatus.Text = "Sonraki mesajlar şu modele gidecek: " + chat.Model.Name;
+        }
+
+        private void BtnClear_Click(object sender, EventArgs e)
+        {
+            DialogResult answer = MessageBox.Show(this,
+                "Konuşmadaki " + chat.Messages.Count + " mesaj silinsin mi?\nBot önceki mesajları hatırlamayacak.",
+                "Geçmişi temizle", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2);
+            if (answer != DialogResult.Yes) return;
+
+            chat.Clear();
+            ShowConversation();
+            btnClear.Enabled = false;
+            SetStatus("●  HAZIR", ReadyColor, "Geçmiş temizlendi, yeni bir konuşma başladı.");
+            txtMessage.Focus();
+        }
+
         /// <summary>Gönderilemeyen mesajı konuşmadan siler ve yazma kutusuna geri koyar.</summary>
         private void RestoreUnsentMessage(string text)
         {
@@ -142,6 +176,8 @@ namespace Chatbot
             btnSend.Text = busy ? "İptal" : "Gönder";
             btnSend.BackColor = busy ? BusyColor : SendColor;
             txtMessage.ReadOnly = busy;
+            cmbRole.Enabled = cmbModel.Enabled = !busy;
+            btnClear.Enabled = !busy && chat.Messages.Count > 0;
         }
 
         private void SetStatus(string badge, Color color, string detail)

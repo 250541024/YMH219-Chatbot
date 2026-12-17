@@ -5,6 +5,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Threading;
 using System.Threading.Tasks;
 using Chatbot.Models;
@@ -21,14 +22,36 @@ namespace Chatbot.Services
 
         // Bütün istekler için tek HttpClient kullanılır
         private static readonly HttpClient Client = new HttpClient { Timeout = TimeSpan.FromSeconds(60) };
-        private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web);
-
-        public string Name => "gemini-flash-lite-latest";
-
-        public async Task<string> GetReplyAsync(IReadOnlyList<ChatMessage> messages, CancellationToken token)
+        private static readonly JsonSerializerOptions JsonOptions = new JsonSerializerOptions(JsonSerializerDefaults.Web)
         {
-            string json = JsonSerializer.Serialize(CreateRequest(messages), JsonOptions);
-            using (var request = new HttpRequestMessage(HttpMethod.Post, string.Format(UrlFormat, Name)))
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
+        };
+
+        private readonly string id;
+
+        private GeminiModel(string name, string id)
+        {
+            Name = name;
+            this.id = id;
+        }
+
+        /// <summary>Pencerede seçilebilen modeller; ilki varsayılandır.</summary>
+        public static IReadOnlyList<GeminiModel> All { get; } = new[]
+        {
+            new GeminiModel("Gemini Flash Lite (hızlı)", "gemini-flash-lite-latest"),
+            new GeminiModel("Gemini 3.1 Flash Lite", "gemini-3.1-flash-lite"),
+            // Büyük model daha güçlüdür ama ücretsiz katmanda sık sık yoğun olur
+            new GeminiModel("Gemini Flash (güçlü, yavaş)", "gemini-flash-latest")
+        };
+
+        public string Name { get; }
+
+        public override string ToString() => Name;
+
+        public async Task<string> GetReplyAsync(string instruction, IReadOnlyList<ChatMessage> messages, CancellationToken token)
+        {
+            string json = JsonSerializer.Serialize(CreateRequest(instruction, messages), JsonOptions);
+            using (var request = new HttpRequestMessage(HttpMethod.Post, string.Format(UrlFormat, id)))
             {
                 request.Content = new StringContent(json, Encoding.UTF8, "application/json");
                 // Anahtar adrese değil başlığa yazılır; böylece adres kayıtlarında görünmez
@@ -49,21 +72,23 @@ namespace Chatbot.Services
                 }
                 catch (TaskCanceledException ex) when (!token.IsCancellationRequested)
                 {
-                    throw new ChatException("Sohbet servisi zamanında yanıt vermedi. Biraz sonra tekrar deneyin.", ex);
+                    throw new ChatException("Sohbet servisi zamanında yanıt vermedi. Biraz sonra tekrar deneyin veya başka bir model seçin.", ex);
                 }
             }
         }
 
-        private static GeminiRequest CreateRequest(IReadOnlyList<ChatMessage> messages)
+        private static GeminiRequest CreateRequest(string instruction, IReadOnlyList<ChatMessage> messages)
         {
             return new GeminiRequest
             {
-                Contents = messages.Select(m => new GeminiContent
-                {
-                    Role = m.Role == ChatRole.User ? "user" : "model",
-                    Parts = new List<GeminiPart> { new GeminiPart { Text = m.Text } }
-                }).ToList()
+                SystemInstruction = CreateContent(null, instruction),
+                Contents = messages.Select(m => CreateContent(m.Role == ChatRole.User ? "user" : "model", m.Text)).ToList()
             };
+        }
+
+        private static GeminiContent CreateContent(string role, string text)
+        {
+            return new GeminiContent { Role = role, Parts = new List<GeminiPart> { new GeminiPart { Text = text } } };
         }
 
         private static string ParseReply(string body)
@@ -90,8 +115,8 @@ namespace Chatbot.Services
             int code = (int)status;
             if (code == 401 || code == 403 || body.Contains("API_KEY_INVALID"))
                 return "API anahtarı kabul edilmedi.\n\n" + KeyVariable + " ortam değişkenindeki anahtarı kontrol edin.";
-            if (code == 429) return "Ücretsiz kullanım sınırına ulaşıldı. Bir süre bekleyip tekrar deneyin.";
-            if (code >= 500) return "Sohbet servisi şu anda çok yoğun. Biraz sonra tekrar deneyin.";
+            if (code == 429) return "Ücretsiz kullanım sınırına ulaşıldı. Bir süre bekleyin veya başka bir model seçin.";
+            if (code >= 500) return "Sohbet servisi şu anda çok yoğun. Biraz sonra tekrar deneyin veya başka bir model seçin.";
             return "Sohbet servisi isteği kabul etmedi (HTTP " + code + ").";
         }
 

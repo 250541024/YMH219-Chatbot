@@ -16,6 +16,11 @@ namespace Chatbot
             lblTitle = new System.Windows.Forms.Label();
             lblSubtitle = new System.Windows.Forms.Label();
             lblStatus = new System.Windows.Forms.Label();
+            lblRole = new System.Windows.Forms.Label();
+            cmbRole = new System.Windows.Forms.ComboBox();
+            lblModel = new System.Windows.Forms.Label();
+            cmbModel = new System.Windows.Forms.ComboBox();
+            btnClear = new System.Windows.Forms.Button();
             rtbChat = new System.Windows.Forms.RichTextBox();
             txtMessage = new System.Windows.Forms.TextBox();
             btnSend = new System.Windows.Forms.Button();
@@ -52,6 +57,7 @@ namespace Chatbot
             lblSubtitle.ForeColor = System.Drawing.Color.FromArgb(203, 213, 225);
             lblSubtitle.Location = new System.Drawing.Point(17, 44);
             lblSubtitle.Name = "lblSubtitle";
+            lblSubtitle.Text = "Önceki mesajları hatırlayan yapay zeka sohbeti";
             //
             // lblStatus
             //
@@ -63,6 +69,52 @@ namespace Chatbot
             lblStatus.Size = new System.Drawing.Size(200, 36);
             lblStatus.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             //
+            // lblRole
+            //
+            lblRole.AutoSize = true;
+            lblRole.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
+            lblRole.Location = new System.Drawing.Point(14, 91);
+            lblRole.Name = "lblRole";
+            lblRole.Text = "Rol";
+            //
+            // cmbRole
+            //
+            cmbRole.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            cmbRole.Font = new System.Drawing.Font("Segoe UI", 10F);
+            cmbRole.Location = new System.Drawing.Point(46, 86);
+            cmbRole.Name = "cmbRole";
+            cmbRole.Size = new System.Drawing.Size(170, 25);
+            cmbRole.TabIndex = 3;
+            //
+            // lblModel
+            //
+            lblModel.AutoSize = true;
+            lblModel.ForeColor = System.Drawing.Color.FromArgb(71, 85, 105);
+            lblModel.Location = new System.Drawing.Point(232, 91);
+            lblModel.Name = "lblModel";
+            lblModel.Text = "Model";
+            //
+            // cmbModel
+            //
+            cmbModel.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            cmbModel.Font = new System.Drawing.Font("Segoe UI", 10F);
+            cmbModel.Location = new System.Drawing.Point(282, 86);
+            cmbModel.Name = "cmbModel";
+            cmbModel.Size = new System.Drawing.Size(250, 25);
+            cmbModel.TabIndex = 4;
+            //
+            // btnClear
+            //
+            btnClear.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            btnClear.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            btnClear.Location = new System.Drawing.Point(630, 84);
+            btnClear.Name = "btnClear";
+            btnClear.Size = new System.Drawing.Size(136, 30);
+            btnClear.TabIndex = 5;
+            btnClear.Text = "Geçmişi Temizle";
+            btnClear.UseVisualStyleBackColor = true;
+            btnClear.Click += BtnClear_Click;
+            //
             // rtbChat
             //
             rtbChat.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
@@ -71,10 +123,10 @@ namespace Chatbot
             rtbChat.DetectUrls = false;
             rtbChat.Font = new System.Drawing.Font("Segoe UI", 11F);
             rtbChat.ForeColor = System.Drawing.Color.FromArgb(30, 41, 59);
-            rtbChat.Location = new System.Drawing.Point(14, 86);
+            rtbChat.Location = new System.Drawing.Point(14, 124);
             rtbChat.Name = "rtbChat";
             rtbChat.ReadOnly = true;
-            rtbChat.Size = new System.Drawing.Size(752, 380);
+            rtbChat.Size = new System.Drawing.Size(752, 342);
             rtbChat.TabIndex = 2;
             //
             // txtMessage
@@ -124,9 +176,14 @@ namespace Chatbot
             Controls.Add(txtMessage);
             Controls.Add(btnSend);
             Controls.Add(rtbChat);
+            Controls.Add(lblRole);
+            Controls.Add(cmbRole);
+            Controls.Add(lblModel);
+            Controls.Add(cmbModel);
+            Controls.Add(btnClear);
             Controls.Add(statusStrip);
             Controls.Add(pnlHeader);
-            MinimumSize = new System.Drawing.Size(560, 420);
+            MinimumSize = new System.Drawing.Size(720, 420);
             Name = "MainForm";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             Text = "Sohbet Botu";
@@ -142,6 +199,11 @@ namespace Chatbot
         private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.Label lblSubtitle;
         private System.Windows.Forms.Label lblStatus;
+        private System.Windows.Forms.Label lblRole;
+        private System.Windows.Forms.ComboBox cmbRole;
+        private System.Windows.Forms.Label lblModel;
+        private System.Windows.Forms.ComboBox cmbModel;
+        private System.Windows.Forms.Button btnClear;
         private System.Windows.Forms.RichTextBox rtbChat;
         private System.Windows.Forms.TextBox txtMessage;
         private System.Windows.Forms.Button btnSend;

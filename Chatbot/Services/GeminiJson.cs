@@ -3,11 +3,13 @@ using System.Collections.Generic;
 namespace Chatbot.Services
 {
     // Gemini API'nin istek ve cevap JSON'unun C# karşılıkları (yalnızca kullanılan alanlar).
-    // İstek:  { "contents": [ { "role": "user", "parts": [ { "text": "..." } ] } ] }
+    // İstek:  { "systemInstruction": { "parts": [ ... ] },
+    //           "contents": [ { "role": "user", "parts": [ { "text": "..." } ] } ] }
     // Cevap:  { "candidates": [ { "content": { "role": "model", "parts": [ ... ] } } ] }
 
     internal class GeminiRequest
     {
+        public GeminiContent SystemInstruction { get; set; }
         public List<GeminiContent> Contents { get; set; }
     }
 

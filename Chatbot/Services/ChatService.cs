@@ -12,15 +12,30 @@ namespace Chatbot.Services
     /// </summary>
     public class ChatService
     {
-        private readonly ILanguageModel model;
+        private ILanguageModel model;
+        private BotRole role;
         private readonly List<ChatMessage> messages = new List<ChatMessage>();
 
-        public ChatService(ILanguageModel model)
+        public ChatService(ILanguageModel model, BotRole role)
         {
-            this.model = model ?? throw new ArgumentNullException(nameof(model));
+            Model = model;
+            Role = role;
         }
 
-        public string ModelName => model.Name;
+        /// <summary>Yanıt veren model. Konuşma sürerken değiştirilebilir; geçmiş korunur.</summary>
+        public ILanguageModel Model
+        {
+            get => model;
+            set => model = value ?? throw new ArgumentNullException(nameof(value));
+        }
+
+        /// <summary>Botun rolü. Değişince sonraki mesajdan itibaren geçerli olur.</summary>
+        public BotRole Role
+        {
+            get => role;
+            set => role = value ?? throw new ArgumentNullException(nameof(value));
+        }
+
         public IReadOnlyList<ChatMessage> Messages => messages;
 
         /// <summary>Kullanıcının mesajını gönderir ve botun yanıtını döndürür.</summary>
@@ -31,7 +46,7 @@ namespace Chatbot.Services
             messages.Add(userMessage);
             try
             {
-                var reply = new ChatMessage(ChatRole.Bot, await model.GetReplyAsync(messages, token));
+                var reply = new ChatMessage(ChatRole.Bot, await model.GetReplyAsync(role.Instruction, messages, token));
                 messages.Add(reply);
                 return reply;
             }
@@ -42,5 +57,8 @@ namespace Chatbot.Services
                 throw;
             }
         }
+
+        /// <summary>Konuşma geçmişini siler; bot önceki mesajları artık hatırlamaz.</summary>
+        public void Clear() => messages.Clear();
     }
 }
