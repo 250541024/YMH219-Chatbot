@@ -60,5 +60,12 @@ namespace Chatbot.Services
 
         /// <summary>Konuşma geçmişini siler; bot önceki mesajları artık hatırlamaz.</summary>
         public void Clear() => messages.Clear();
+
+        /// <summary>Geçmişi verilen mesajlarla değiştirir; bot konuşmaya oradan devam eder.</summary>
+        public void Restore(IEnumerable<ChatMessage> savedMessages)
+        {
+            messages.Clear();
+            messages.AddRange(savedMessages);
+        }
     }
 }

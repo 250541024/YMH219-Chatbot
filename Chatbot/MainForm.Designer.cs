@@ -20,6 +20,8 @@ namespace Chatbot
             cmbRole = new System.Windows.Forms.ComboBox();
             lblModel = new System.Windows.Forms.Label();
             cmbModel = new System.Windows.Forms.ComboBox();
+            btnOpen = new System.Windows.Forms.Button();
+            btnSave = new System.Windows.Forms.Button();
             btnClear = new System.Windows.Forms.Button();
             rtbChat = new System.Windows.Forms.RichTextBox();
             txtMessage = new System.Windows.Forms.TextBox();
@@ -100,17 +102,41 @@ namespace Chatbot
             cmbModel.Font = new System.Drawing.Font("Segoe UI", 10F);
             cmbModel.Location = new System.Drawing.Point(282, 86);
             cmbModel.Name = "cmbModel";
-            cmbModel.Size = new System.Drawing.Size(250, 25);
+            cmbModel.Size = new System.Drawing.Size(212, 25);
             cmbModel.TabIndex = 4;
+            //
+            // btnOpen
+            //
+            btnOpen.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            btnOpen.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            btnOpen.Location = new System.Drawing.Point(504, 84);
+            btnOpen.Name = "btnOpen";
+            btnOpen.Size = new System.Drawing.Size(56, 30);
+            btnOpen.TabIndex = 5;
+            btnOpen.Text = "Aç…";
+            btnOpen.UseVisualStyleBackColor = true;
+            btnOpen.Click += BtnOpen_Click;
+            //
+            // btnSave
+            //
+            btnSave.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
+            btnSave.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+            btnSave.Location = new System.Drawing.Point(564, 84);
+            btnSave.Name = "btnSave";
+            btnSave.Size = new System.Drawing.Size(78, 30);
+            btnSave.TabIndex = 6;
+            btnSave.Text = "Kaydet…";
+            btnSave.UseVisualStyleBackColor = true;
+            btnSave.Click += BtnSave_Click;
             //
             // btnClear
             //
             btnClear.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
             btnClear.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            btnClear.Location = new System.Drawing.Point(630, 84);
+            btnClear.Location = new System.Drawing.Point(646, 84);
             btnClear.Name = "btnClear";
-            btnClear.Size = new System.Drawing.Size(136, 30);
-            btnClear.TabIndex = 5;
+            btnClear.Size = new System.Drawing.Size(120, 30);
+            btnClear.TabIndex = 7;
             btnClear.Text = "Geçmişi Temizle";
             btnClear.UseVisualStyleBackColor = true;
             btnClear.Click += BtnClear_Click;
@@ -180,10 +206,12 @@ namespace Chatbot
             Controls.Add(cmbRole);
             Controls.Add(lblModel);
             Controls.Add(cmbModel);
+            Controls.Add(btnOpen);
+            Controls.Add(btnSave);
             Controls.Add(btnClear);
             Controls.Add(statusStrip);
             Controls.Add(pnlHeader);
-            MinimumSize = new System.Drawing.Size(720, 420);
+            MinimumSize = new System.Drawing.Size(796, 420);
             Name = "MainForm";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             Text = "Sohbet Botu";
@@ -203,6 +231,8 @@ namespace Chatbot
         private System.Windows.Forms.ComboBox cmbRole;
         private System.Windows.Forms.Label lblModel;
         private System.Windows.Forms.ComboBox cmbModel;
+        private System.Windows.Forms.Button btnOpen;
+        private System.Windows.Forms.Button btnSave;
         private System.Windows.Forms.Button btnClear;
         private System.Windows.Forms.RichTextBox rtbChat;
         private System.Windows.Forms.TextBox txtMessage;

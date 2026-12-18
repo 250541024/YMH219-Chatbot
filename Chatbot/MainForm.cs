@@ -1,5 +1,7 @@
 using System;
 using System.Drawing;
+using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
 using Chatbot.Models;
@@ -119,9 +121,60 @@ namespace Chatbot
 
             chat.Clear();
             ShowConversation();
-            btnClear.Enabled = false;
+            SetBusy(false);
             SetStatus("●  HAZIR", ReadyColor, "Geçmiş temizlendi, yeni bir konuşma başladı.");
             txtMessage.Focus();
+        }
+
+        private void BtnSave_Click(object sender, EventArgs e)
+        {
+            using (var dialog = new SaveFileDialog())
+            {
+                dialog.Title = "Sohbeti kaydet";
+                dialog.Filter = ChatFile.Filter;
+                dialog.FileName = "sohbet_" + DateTime.Now.ToString("yyyyMMdd_HHmm") + ".json";
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+                try
+                {
+                    ChatFile.Save(dialog.FileName, chat.Role, chat.Messages);
+                    tsslStatus.Text = chat.Messages.Count + " mesaj kaydedildi: " + Path.GetFileName(dialog.FileName);
+                }
+                catch (ChatException ex)
+                {
+                    MessageBox.Show(this, ex.Message, "Kaydedilemedi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
+        }
+
+        private void BtnOpen_Click(object sender, EventArgs e)
+        {
+            using (var dialog = new OpenFileDialog())
+            {
+                dialog.Title = "Sohbet aç";
+                dialog.Filter = ChatFile.Filter;
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+
+                try
+                {
+                    ChatFile file = ChatFile.Load(dialog.FileName);
+                    if (chat.Messages.Count > 0 && MessageBox.Show(this,
+                        "Ekrandaki konuşmanın yerine dosyadaki açılacak. Devam edilsin mi?",
+                        "Sohbet aç", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+
+                    chat.Restore(file.Messages);
+                    // Dosyadaki rol artık listede yoksa seçili rol kalır
+                    cmbRole.SelectedItem = BotRole.All.FirstOrDefault(r => r.Name == file.Role) ?? chat.Role;
+                    ShowConversation();
+                    SetBusy(false);
+                    SetStatus("●  HAZIR", ReadyColor, chat.Messages.Count + " mesaj açıldı. Konuşmaya kaldığınız yerden devam edebilirsiniz.");
+                    txtMessage.Focus();
+                }
+                catch (ChatException ex)
+                {
+                    MessageBox.Show(this, ex.Message, "Açılamadı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
         }
 
         /// <summary>Gönderilemeyen mesajı konuşmadan siler ve yazma kutusuna geri koyar.</summary>
@@ -177,7 +230,8 @@ namespace Chatbot
             btnSend.BackColor = busy ? BusyColor : SendColor;
             txtMessage.ReadOnly = busy;
             cmbRole.Enabled = cmbModel.Enabled = !busy;
-            btnClear.Enabled = !busy && chat.Messages.Count > 0;
+            btnOpen.Enabled = !busy;
+            btnSave.Enabled = btnClear.Enabled = !busy && chat.Messages.Count > 0;
         }
 
         private void SetStatus(string badge, Color color, string detail)
