@@ -23,13 +23,17 @@ C# ve Windows Forms ile yazılmış bir sohbet uygulaması. Kullanıcının mesa
 
 ![Ders asistanı](docs/screenshots/03-ders-asistani.png)
 
+**Kaydedilmiş sohbeti açma:** mesajlar saatleriyle birlikte geri gelir, bot konuşmayı hatırlar.
+
+![Açılan sohbet](docs/screenshots/04-sohbet-acildi.png)
+
 ## Kullanılan Teknolojiler ve NuGet Paketleri
 
 | Teknoloji | Açıklama |
 |---|---|
 | C# / .NET 10, Windows Forms | Uygulama ve arayüz |
 | `HttpClient` | Gemini API'ye POST isteği |
-| `System.Text.Json` | İstek gövdesini hazırlama, cevabı çözümleme |
+| `System.Text.Json` | İstek gövdesini hazırlama, cevabı çözümleme, sohbeti dosyaya yazma ve okuma |
 | `async` / `await`, `CancellationToken` | Arayüzü dondurmadan bekleme, isteği iptal etme |
 | **Google Gemini API** | Bulut tabanlı dil modeli; varsayılan `gemini-flash-lite-latest` |
 
@@ -70,6 +74,7 @@ Föydeki iki seçenekten **bulut tabanlı API** seçildi: Google Gemini. Ücrets
 
 - **Bota rol verme:** Genel Asistan, Ders Asistanı ve İngilizce Öğretmeni. Rolün talimatı modele `systemInstruction` alanıyla gönderilir; rol değişince sonraki mesajdan itibaren geçerli olur.
 - **Model seçme:** Gemini Flash Lite (hızlı), Gemini 3.1 Flash Lite ve Gemini Flash (güçlü, yavaş). Model değişince konuşma kaldığı yerden sürer.
+- **Sohbeti kaydetme ve açma:** **Kaydet…** konuşmayı ve rolü bir JSON dosyasına yazar, **Aç…** geri yükler. Bot, açılan konuşmaya kaldığı yerden devam eder.
 - **Geçmişi temizleme:** onay sorar, sonra konuşmayı siler; bot önceki mesajları artık hatırlamaz.
 
 Ek olarak: yanıt beklenirken düğme **İptal** olur, başlıktaki gösterge botun durumunu gösterir.
@@ -82,6 +87,7 @@ Ek olarak: yanıt beklenirken düğme **İptal** olur, başlıktaki gösterge bo
 | 60 saniyede yanıt gelmedi | Zaman aşımı mesajı |
 | Anahtar yok veya geçersiz | Anahtarın nereye yazılacağını söyleyen mesaj |
 | Ücretsiz sınır doldu, servis yoğun | Beklemeyi veya başka model seçmeyi öneren mesaj |
+| Sohbet dosyası bozuk veya okunamıyor | Uyarı gösterilir, ekrandaki konuşma değişmez |
 | Mesaj boş | İstek gönderilmez, durum çubuğunda uyarı |
 
 Yanıt alınamayan mesaj geçmişe eklenmez ve yazma kutusuna geri konur; tekrar göndermek için yeniden yazmak gerekmez.
@@ -100,6 +106,7 @@ YMH219-Chatbot/
     │   └── BotRole.cs           Botun rolleri ve sistem talimatları
     └── Services/
         ├── ChatService.cs       Sohbet mantığı ve konuşma geçmişi
+        ├── ChatFile.cs          Sohbeti JSON dosyasına yazma ve okuma
         ├── ILanguageModel.cs    Dil modeli arayüzü
         ├── GeminiModel.cs       Gemini API'ye istek ve hata yönetimi
         ├── GeminiJson.cs        İstek ve cevap JSON'unun C# karşılıkları
@@ -118,5 +125,5 @@ YMH219-Chatbot/
 - Ücretsiz katmanda dakikalık ve günlük istek sınırı vardır.
 - Gemini Flash (güçlü) modeli ücretsiz katmanda sık sık yoğundur ve yanıt vermeyebilir; bu durumda Lite modellerden biri seçilmelidir.
 - Konuşma uzadıkça her istek büyür, çünkü geçmişin tamamı gönderilir.
-- Uygulama kapanınca konuşma silinir.
+- Konuşma otomatik kaydedilmez; **Kaydet…** ile kaydedilmeyen konuşma uygulama kapanınca silinir.
 - Dil modeli yanlış bilgi verebilir; önemli bilgiler doğrulanmalıdır. Mesajlar Google'a gönderildiği için kişisel bilgi yazılmamalıdır.
