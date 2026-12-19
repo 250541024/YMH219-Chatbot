@@ -5,9 +5,10 @@ namespace Chatbot.Models
     /// <summary>Botun nasıl davranacağını belirleyen rol. Talimat her istekte modele ayrıca gönderilir.</summary>
     public class BotRole
     {
-        // Pencere yanıtı düz metin olarak gösterdiği için **kalın** gibi Markdown işaretleri istenmez
+        // Pencere yanıtı düz metin olarak gösterdiği için **kalın** gibi Markdown işaretleri istenmez.
+        // "Düz metin yaz" denince model bazen Türkçe harfleri kullanmadan ("sinif") yazıyordu.
         private const string CommonInstruction =
-            " Kullanıcı başka bir dil istemedikçe Türkçe yanıt ver. Düz metin yaz; yıldız, diyez gibi Markdown işaretleri kullanma.";
+            " Kullanıcı başka bir dil istemedikçe Türkçe yanıt ver ve Türkçe yazım kurallarına uy. Markdown kullanma.";
 
         private BotRole(string name, string instruction)
         {
