@@ -115,7 +115,7 @@ YMH219-Chatbot/
 
 ### Nesne tabanlı tasarım
 
-- **Kapsülleme:** pencere yalnızca `ChatService.SendAsync` çağırır; geçmiş dışarıya salt okunur (`IReadOnlyList`) verilir.
+- **Kapsülleme:** pencere HTTP ve JSON ayrıntılarını bilmez, konuşmayı `ChatService` üzerinden yönetir; geçmiş dışarıya salt okunur (`IReadOnlyList`) verilir.
 - **Soyutlama:** `ChatService`, `ILanguageModel` arayüzünü kullanır. Başka bir model için bu arayüzü uygulayan yeni bir sınıf yeterlidir.
 - **Kalıtım:** `ChatException`, `Exception` sınıfından türer; beklenen hatalar diğerlerinden ayrılır.
 
